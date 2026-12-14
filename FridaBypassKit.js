@@ -27,37 +27,45 @@ Java.perform(function() {
     var ProcessBuilder = Java.use("java.lang.ProcessBuilder");
     var Process = Java.use("java.lang.Process");
     
-    function createFakeProcess() {
-        var ByteArrayInputStream = Java.use("java.io.ByteArrayInputStream");
-        var ByteArrayOutputStream = Java.use("java.io.ByteArrayOutputStream");
-        
-        var fakeProcess = Process.$new();
-        
-        fakeProcess.getInputStream.implementation = function() {
-            return ByteArrayInputStream.$new([]);
-        };
-        
-        fakeProcess.getOutputStream.implementation = function() {
-            return ByteArrayOutputStream.$new();
-        };
-        
-        fakeProcess.getErrorStream.implementation = function() {
-            return ByteArrayInputStream.$new([]);
-        };
-        
-        fakeProcess.waitFor.implementation = function() {
-            return 0;
-        };
-        
-        fakeProcess.exitValue.implementation = function() {
-            return 0;
-        };
-        
-        fakeProcess.destroy.implementation = function() {
-        };
-        
-        return fakeProcess;
-    }
+function createFakeProcess() {
+    var ByteArrayInputStream = Java.use("java.io.ByteArrayInputStream");
+    var ByteArrayOutputStream = Java.use("java.io.ByteArrayOutputStream");
+    var Process = Java.use("java.lang.Process");
+
+    var FakeProcess = Java.registerClass({
+        name: "com.example.FakeProcess" + Math.random().toString(36).substring(7),
+        superClass: Process,
+        methods: {
+            getInputStream: function () {
+                return ByteArrayInputStream.$new([]);
+            },
+            getOutputStream: function () {
+                return ByteArrayOutputStream.$new();
+            },
+            getErrorStream: function () {
+                return ByteArrayInputStream.$new([]);
+            },
+            waitFor: function () {
+                return 0;
+            },
+            exitValue: function () {
+                return 0;
+            },
+            destroy: function () {
+                // não faz nada
+            },
+            // Métodos extras que muitos apps chamam
+            destroyForcibly: function () {
+                return this;
+            },
+            isAlive: function () {
+                return false;
+            }
+        }
+    });
+
+    return FakeProcess.$new();
+}
     
     Runtime.exec.overload('java.lang.String').implementation = function(cmd) {
         console.log("[BYPASS-ROOT] Runtime.exec: " + cmd);
